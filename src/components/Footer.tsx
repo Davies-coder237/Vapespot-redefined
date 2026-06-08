@@ -1,8 +1,16 @@
 export function Footer() {
   return (
-    <footer className="bg-white border-t border-[#F0F0F0]">
-      <div className="flex items-center justify-center py-6">
-        <p className="text-[11px] text-[#9E9E9E]">© 2026 Vape Spot. All rights reserved.</p>
+    <footer
+      style={{ borderTop: "1px solid #E5E7EB" }}
+      className="w-full bg-white py-10"
+    >
+      <div className="flex flex-col items-center gap-2">
+        <p className="text-[13px] font-semibold tracking-wide text-[#1F1F1F]">
+          © 2026 Vape Spot. All rights reserved.
+        </p>
+        <p className="text-[11px] font-normal text-[#6B7280]">
+          For adult consumers only. Age restrictions apply.
+        </p>
       </div>
     </footer>
   );
