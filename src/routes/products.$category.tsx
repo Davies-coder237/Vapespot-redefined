@@ -34,6 +34,7 @@ type Search = {
   brand?: string;
   series?: string;
   price?: string;
+  sort?: string;
 };
 
 export const Route = createFileRoute("/products/$category")({
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/products/$category")({
     brand: typeof s.brand === "string" ? s.brand : undefined,
     series: typeof s.series === "string" ? s.series : undefined,
     price: typeof s.price === "string" ? s.price : undefined,
+    sort: typeof s.sort === "string" ? s.sort : undefined,
   }),
   component: CategoryPage,
 });
@@ -52,7 +54,8 @@ const pageKey = (p: string) => `page:${p}`;
 
 function CategoryPage() {
   const { category } = Route.useParams();
-  const { sub, subsub, brand, series, price } = Route.useSearch();
+  const { sub, subsub, brand, series, price, sort } = Route.useSearch();
+  const navigate = useNavigate();
   const [cat, setCat] = useState<CategoryMeta | null>(null);
   const [leaf, setLeaf] = useState<LeafFile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -77,7 +80,7 @@ function CategoryPage() {
     return () => { cancelled = true; };
   }, [category, sub, subsub]);
 
-  useEffect(() => { setCurrentPage(1); }, [brand, series, sub, subsub, category, price]);
+  useEffect(() => { setCurrentPage(1); }, [brand, series, sub, subsub, category, price, sort]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -120,12 +123,21 @@ function CategoryPage() {
     [brandSeriesFiltered, price],
   );
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
+  const sortedFiltered = useMemo(() => {
+    if (!sort) return filtered;
+    const copy = [...filtered];
+    if (sort === "price_asc") return copy.sort((a, b) => (a.price_aud ?? Infinity) - (b.price_aud ?? Infinity));
+    if (sort === "price_desc") return copy.sort((a, b) => (b.price_aud ?? -Infinity) - (a.price_aud ?? -Infinity));
+    if (sort === "name_asc") return copy.sort((a, b) => a.name.localeCompare(b.name));
+    return copy;
+  }, [filtered, sort]);
+
+  const totalPages = Math.max(1, Math.ceil(sortedFiltered.length / PRODUCTS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
   const visibleProducts = useMemo(() => {
     const start = (safePage - 1) * PRODUCTS_PER_PAGE;
-    return filtered.slice(start, start + PRODUCTS_PER_PAGE);
-  }, [filtered, safePage]);
+    return sortedFiltered.slice(start, start + PRODUCTS_PER_PAGE);
+  }, [sortedFiltered, safePage]);
 
   const handleProductClick = () => {
     if (typeof window === "undefined") return;
@@ -150,10 +162,31 @@ function CategoryPage() {
         <Breadcrumb category={cat} sub={sub} subsub={subsub} />
         <h1 className="text-[28px] md:text-4xl font-extrabold capitalize text-black">{title}</h1>
         {leaf && (
-          <p className="text-sm text-[#6E6E73]">
-            Showing {(safePage - 1) * PRODUCTS_PER_PAGE + 1}–
-            {Math.min(safePage * PRODUCTS_PER_PAGE, filtered.length)} of {filtered.length} products
-          </p>
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <p className="text-sm text-[#6E6E73]">
+              Showing {(safePage - 1) * PRODUCTS_PER_PAGE + 1}–
+              {Math.min(safePage * PRODUCTS_PER_PAGE, sortedFiltered.length)} of {sortedFiltered.length} products
+            </p>
+            {sortedFiltered.length > 0 && (
+              <select
+                value={sort ?? ""}
+                onChange={(e) =>
+                  navigate({
+                    to: "/products/$category",
+                    params: { category },
+                    search: { sub, subsub, brand, series, price, sort: e.target.value || undefined },
+                    replace: true,
+                  })
+                }
+                className="text-sm border border-[#E0E0E0] px-3 py-1.5 bg-white text-black outline-none cursor-pointer"
+              >
+                <option value="">Sort: Default</option>
+                <option value="price_asc">Price: Low–High</option>
+                <option value="price_desc">Price: High–Low</option>
+                <option value="name_asc">Name: A–Z</option>
+              </select>
+            )}
+          </div>
         )}
       </div>
 
@@ -183,6 +216,8 @@ function CategoryPage() {
               subsub={subsub}
               brand={brand}
               series={series}
+              price={price}
+              brandSeriesProducts={brandSeriesFiltered}
             />
           </aside>
         )}
@@ -190,7 +225,7 @@ function CategoryPage() {
         <div className="flex-1 min-w-0 space-y-4">
           {loading ? (
             <p className="px-4 text-[#6E6E73] text-sm">Loading…</p>
-          ) : !leaf ? null : filtered.length === 0 ? (
+          ) : !leaf ? null : sortedFiltered.length === 0 ? (
             <p className="px-4 text-[#6E6E73] text-sm">No products match.</p>
           ) : (
             <>
@@ -199,7 +234,7 @@ function CategoryPage() {
                 page={safePage}
                 totalPages={totalPages}
                 onChange={goToPage}
-                totalItems={filtered.length}
+                totalItems={sortedFiltered.length}
                 itemsPerPage={PRODUCTS_PER_PAGE}
               />
             </>
@@ -554,6 +589,8 @@ function BrandSeriesPanel({
   subsub,
   brand,
   series,
+  price,
+  brandSeriesProducts,
 }: {
   leaf: LeafFile;
   category: string;
@@ -561,8 +598,21 @@ function BrandSeriesPanel({
   subsub?: string;
   brand?: string;
   series?: string;
+  price?: string;
+  brandSeriesProducts: LeafFile["products"];
 }) {
   const [expanded, setExpanded] = useState<string | null>(brand ?? null);
+
+  const dynamicRanges = useMemo(
+    () =>
+      PRICE_RANGES.map((r) => ({
+        ...r,
+        count: brandSeriesProducts.filter(
+          (p) => p.price_aud != null && r.test(p.price_aud),
+        ).length,
+      })).filter((r) => r.count > 0),
+    [brandSeriesProducts],
+  );
 
   return (
     <div className="p-2 text-sm">
@@ -570,13 +620,44 @@ function BrandSeriesPanel({
         to="/products/$category"
         params={{ category }}
         search={{ sub, subsub }}
+        replace
         className={`block px-4 py-3.5 rounded-[10px] text-[15px] font-semibold text-center ${
           !brand ? "bg-black text-white" : "bg-[#F5F5F7] text-black"
         }`}
       >
         All products ({leaf.products.length})
       </Link>
-      <ul className="mt-2 space-y-1 max-h-[60vh] overflow-y-auto">
+
+      {/* Price filter */}
+      {dynamicRanges.length > 0 && (
+        <div className="mt-4 px-1">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#9E9E9E] mb-1 px-2">
+            Price
+          </p>
+          <ul className="space-y-0.5">
+            {dynamicRanges.map((r) => (
+              <li key={r.key}>
+                <Link
+                  to="/products/$category"
+                  params={{ category }}
+                  search={{ sub, subsub, brand, series, price: price === r.key ? undefined : r.key }}
+                  replace
+                  className={`flex items-center justify-between px-3 py-2 rounded-[10px] text-[14px] ${
+                    price === r.key
+                      ? "bg-[#F5F5F7] font-semibold text-black"
+                      : "text-[#6E6E73] hover:bg-[#F5F5F7]"
+                  }`}
+                >
+                  <span>{r.label}</span>
+                  <span className="text-xs text-[#9E9E9E]">{r.count}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <ul className="mt-4 space-y-1 max-h-[50vh] overflow-y-auto">
         {leaf.brands.map((b) => {
           const seriesList = leaf.series_index[b.name] ?? [];
           const hasSeries = seriesList.length > 0;
