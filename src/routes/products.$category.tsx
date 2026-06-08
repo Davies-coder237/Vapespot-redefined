@@ -26,7 +26,7 @@ const PRICE_RANGES = [
   { key: "50to100", label: "A$50 – A$100", test: (p: number) => p >= 50 && p < 100 },
   { key: "100to200", label: "A$100 – A$200", test: (p: number) => p >= 100 && p < 200 },
   { key: "over200", label: "A$200+", test: (p: number) => p >= 200 },
-] as const;
+];
 
 type Search = {
   sub?: string;
@@ -99,19 +99,25 @@ function CategoryPage() {
   }, [leaf, currentPage]);
 
   const products = leaf?.products ?? [];
-  const filtered = useMemo(
+
+  const brandSeriesFiltered = useMemo(
     () =>
       products
         .filter((p) => !brand || p.brand === brand)
-        .filter((p) => !series || p.series === series)
-        .filter((p) => {
-          if (!price) return true;
-          const range = PRICE_RANGES.find((r) => r.key === price);
-          if (!range) return true;
-          if (p.price_aud == null) return false;
-          return range.test(p.price_aud);
-        }),
-    [products, brand, series, price],
+        .filter((p) => !series || p.series === series),
+    [products, brand, series],
+  );
+
+  const filtered = useMemo(
+    () =>
+      brandSeriesFiltered.filter((p) => {
+        if (!price) return true;
+        const range = PRICE_RANGES.find((r) => r.key === price);
+        if (!range) return true;
+        if (p.price_aud == null) return false;
+        return range.test(p.price_aud);
+      }),
+    [brandSeriesFiltered, price],
   );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
@@ -163,6 +169,7 @@ function CategoryPage() {
           brand={brand}
           series={series}
           price={price}
+          brandSeriesProducts={brandSeriesFiltered}
         />
       )}
 
@@ -213,6 +220,7 @@ function MobileFilters({
   brand,
   series,
   price,
+  brandSeriesProducts,
 }: {
   leaf: LeafFile;
   category: string;
@@ -221,12 +229,24 @@ function MobileFilters({
   brand?: string;
   series?: string;
   price?: string;
+  brandSeriesProducts: LeafFile["products"];
 }) {
   const [brandOpen, setBrandOpen] = useState(false);
   const [seriesOpen, setSeriesOpen] = useState(false);
   const [priceOpen, setPriceOpen] = useState(false);
   const [brandSearch, setBrandSearch] = useState("");
   const navigate = useNavigate();
+
+  const dynamicRanges = useMemo(
+    () =>
+      PRICE_RANGES.map((r) => ({
+        ...r,
+        count: brandSeriesProducts.filter(
+          (p) => p.price_aud != null && r.test(p.price_aud),
+        ).length,
+      })).filter((r) => r.count > 0),
+    [brandSeriesProducts],
+  );
 
   const activePriceLabel = price ? PRICE_RANGES.find((r) => r.key === price)?.label : null;
   const activeBrandEntry = brand ? leaf.brands.find((b) => b.name === brand) : null;
@@ -242,6 +262,7 @@ function MobileFilters({
       to: "/products/$category",
       params: { category },
       search: { sub, subsub, ...s },
+      replace: true,
     });
 
   return (
@@ -262,6 +283,7 @@ function MobileFilters({
             to="/products/$category"
             params={{ category }}
             search={{ sub, subsub, price }}
+            replace
             className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
           >
             {brand}
@@ -286,6 +308,7 @@ function MobileFilters({
               to="/products/$category"
               params={{ category }}
               search={{ sub, subsub, brand, price }}
+              replace
               className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
             >
               {series}
@@ -309,6 +332,7 @@ function MobileFilters({
             to="/products/$category"
             params={{ category }}
             search={{ sub, subsub, brand, series }}
+            replace
             className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
           >
             {activePriceLabel}
@@ -333,6 +357,7 @@ function MobileFilters({
           to="/products/$category"
           params={{ category }}
           search={{ sub, subsub }}
+          replace
           className="inline-flex items-center gap-1 text-[12px] text-[#9E9E9E] underline underline-offset-2"
         >
           Clear all filters
@@ -448,7 +473,7 @@ function MobileFilters({
             {!price && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
           </button>
 
-          {PRICE_RANGES.map((r) => (
+          {dynamicRanges.map((r) => (
             <button
               key={r.key}
               type="button"
@@ -458,7 +483,10 @@ function MobileFilters({
               <span className={`text-[15px] ${price === r.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
                 {r.label}
               </span>
-              {price === r.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
+              <div className="flex items-center gap-3">
+                <span className="text-[14px] font-semibold text-[#5B3DF5]">{r.count}</span>
+                {price === r.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
+              </div>
             </button>
           ))}
           <div className="h-8" />
