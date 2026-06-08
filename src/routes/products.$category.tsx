@@ -439,36 +439,37 @@ function MobileFilters({
       <Sheet open={sortOpen} onOpenChange={setSortOpen}>
         <SheetContent
           side="bottom"
-          className="h-[45vh] bg-white border-0 p-0 [&>button]:hidden overflow-y-auto"
+          className="h-[45vh] bg-white border-0 p-0 [&>button]:hidden flex flex-col"
         >
-          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] sticky top-0 bg-white z-10">
+          <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] shrink-0">
             <h2 className="text-[18px] font-bold text-black">Sort by</h2>
             <button type="button" onClick={() => setSortOpen(false)} className="p-1">
               <X className="h-5 w-5 text-[#6E6E73]" />
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => { setSortOpen(false); navTo({ brand, series, sort: undefined }); }}
-            className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
-          >
-            <span className={`text-[15px] ${!sort ? "font-bold text-black" : "text-[#6E6E73]"}`}>Default</span>
-            {!sort && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
-          </button>
-          {SORT_OPTIONS.map((o) => (
+          <div className="flex-1 overflow-y-auto">
             <button
-              key={o.key}
               type="button"
-              onClick={() => { setSortOpen(false); navTo({ brand, series, sort: o.key }); }}
+              onClick={() => { setSortOpen(false); navTo({ brand, series, sort: undefined }); }}
               className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
             >
-              <span className={`text-[15px] ${sort === o.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
-                {o.label}
-              </span>
-              {sort === o.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
+              <span className={`text-[15px] ${!sort ? "font-bold text-black" : "text-[#6E6E73]"}`}>Default</span>
+              {!sort && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
             </button>
-          ))}
-          <div className="h-8" />
+            {SORT_OPTIONS.map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                onClick={() => { setSortOpen(false); navTo({ brand, series, sort: o.key }); }}
+                className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
+              >
+                <span className={`text-[15px] ${sort === o.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
+                  {o.label}
+                </span>
+                {sort === o.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
+              </button>
+            ))}
+          </div>
         </SheetContent>
       </Sheet>
     </div>
