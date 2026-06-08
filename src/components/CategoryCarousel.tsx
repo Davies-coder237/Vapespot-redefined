@@ -95,13 +95,15 @@ export function CategoryCarousel() {
             setOpenSub(null);
           };
 
+          const cardW = isWide ? "w-[128px]" : "w-[88px]";
+
           return isLeaf ? (
             <Link
               key={cat.slug}
               to="/products/$category"
               params={{ category: cat.slug }}
               search={{}}
-              className="shrink-0 flex flex-col items-center w-[88px]"
+              className={`shrink-0 flex flex-col items-center ${cardW}`}
               style={{ scrollSnapAlign: "start" }}
             >
               {inner}
@@ -111,7 +113,7 @@ export function CategoryCarousel() {
               key={cat.slug}
               type="button"
               onClick={handleClick}
-              className="shrink-0 flex flex-col items-center w-[88px]"
+              className={`shrink-0 flex flex-col items-center ${cardW}`}
               style={{ scrollSnapAlign: "start" }}
             >
               {inner}

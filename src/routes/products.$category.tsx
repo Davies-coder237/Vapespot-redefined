@@ -579,20 +579,6 @@ function BrandSeriesPanel({
                   <span className="flex-1 truncate text-[15px] text-black">{b.name}</span>
                   <span className="text-xs text-[#9E9E9E]">{b.product_count}</span>
                 </Link>
-                {hasSeries && (
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(isExpanded ? null : b.name)}
-                    className="p-2 text-[#C0C0C0]"
-                    aria-label="Toggle series"
-                  >
-                    {isExpanded ? (
-                      <ChevronDown className="h-4 w-4" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4" />
-                    )}
-                  </button>
-                )}
               </div>
               {hasSeries && isExpanded && (
                 <ul className="ml-4 pl-2 space-y-0.5 py-1">
