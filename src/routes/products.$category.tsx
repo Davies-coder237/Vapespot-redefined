@@ -168,31 +168,10 @@ function CategoryPage() {
         <Breadcrumb category={cat} sub={sub} subsub={subsub} />
         <h1 className="text-[28px] md:text-4xl font-extrabold capitalize text-black">{title}</h1>
         {leaf && (
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <p className="text-sm text-[#6E6E73]">
-              Showing {(safePage - 1) * PRODUCTS_PER_PAGE + 1}–
-              {Math.min(safePage * PRODUCTS_PER_PAGE, sortedFiltered.length)} of {sortedFiltered.length} products
-            </p>
-            {sortedFiltered.length > 0 && (
-              <select
-                value={sort ?? ""}
-                onChange={(e) =>
-                  navigate({
-                    to: "/products/$category",
-                    params: { category },
-                    search: { sub, subsub, brand, series, price, sort: e.target.value || undefined },
-                    replace: true,
-                  })
-                }
-                className="text-sm border border-[#E0E0E0] px-3 py-1.5 bg-white text-black outline-none cursor-pointer"
-              >
-                <option value="">Sort: Default</option>
-                <option value="price_asc">Price: Low–High</option>
-                <option value="price_desc">Price: High–Low</option>
-                <option value="name_asc">Name: A–Z</option>
-              </select>
-            )}
-          </div>
+          <p className="text-sm text-[#6E6E73]">
+            Showing {(safePage - 1) * PRODUCTS_PER_PAGE + 1}–
+            {Math.min(safePage * PRODUCTS_PER_PAGE, sortedFiltered.length)} of {sortedFiltered.length} products
+          </p>
         )}
       </div>
 
