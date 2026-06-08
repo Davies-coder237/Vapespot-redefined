@@ -666,7 +666,6 @@ function CategoryPicker({
               />
               <span className="text-[15px] text-black capitalize flex-1">{e.label}</span>
               <span className="text-xs text-[#9E9E9E]">{e.count}</span>
-              <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
             </Link>
           </li>
         ))}

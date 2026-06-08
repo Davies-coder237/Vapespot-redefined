@@ -157,7 +157,6 @@ export function Sidebar({
                           <span className="text-[15px] font-medium text-black flex-1 text-left capitalize">
                             {cat.label}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                         </Link>
                       ) : (
                         <button
@@ -174,7 +173,6 @@ export function Sidebar({
                           <span className="text-[15px] font-medium text-black flex-1 text-left capitalize">
                             {cat.label}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                         </button>
                       )}
                     </div>
@@ -250,7 +248,6 @@ export function Sidebar({
                         <span className="text-[15px] font-medium text-black flex-1 capitalize">
                           {sub.label}
                         </span>
-                        <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                       </Link>
                     ) : (
                       <button
@@ -267,7 +264,6 @@ export function Sidebar({
                         <span className="text-[15px] font-medium text-black flex-1 text-left capitalize">
                           {sub.label}
                         </span>
-                        <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                       </button>
                     )}
                   </div>
@@ -323,7 +319,6 @@ export function Sidebar({
                   <span className="text-[15px] font-medium text-black flex-1 capitalize">
                     {ss.label}
                   </span>
-                  <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                 </Link>
               ))}
             </div>
