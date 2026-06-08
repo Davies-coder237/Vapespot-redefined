@@ -39,7 +39,7 @@ export function Header() {
             />
           </Link>
 
-          {/* Search bar - center desktop only */}
+          {/* Search bar - desktop only */}
           <div className="hidden md:flex flex-1 justify-center px-6">
             <button
               type="button"
@@ -53,15 +53,7 @@ export function Header() {
 
           {/* Right icons */}
           <div className="flex items-center ml-auto gap-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label="Search"
-              className="md:hidden p-2 text-black hover:opacity-70 transition-opacity"
-            >
-              <Search className="h-5 w-5" strokeWidth={1.75} />
-            </button>
-
+            {/* Cart - visible on all screens */}
             <Link
               to="/my-list"
               aria-label="My List"
@@ -76,12 +68,13 @@ export function Header() {
               )}
             </Link>
 
+            {/* Telegram - desktop only */}
             <a
               href={`https://t.me/${TELEGRAM_HANDLE}`}
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Telegram"
-              className="p-2 md:px-3 md:py-2 flex items-center gap-1.5 text-black hover:opacity-70 transition-opacity"
+              className="hidden md:flex p-2 md:px-3 md:py-2 items-center gap-1.5 text-black hover:opacity-70 transition-opacity"
             >
               <Send className="h-5 w-5" strokeWidth={1.75} />
               <span className="hidden md:inline text-sm font-medium">Telegram</span>

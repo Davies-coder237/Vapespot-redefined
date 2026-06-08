@@ -1,14 +1,11 @@
 export function Footer() {
   return (
-    <footer
-      style={{ borderTop: "1px solid #E5E7EB" }}
-      className="w-full bg-white py-8"
-    >
-      <div className="flex flex-col items-center gap-2">
-        <p className="text-[13px] font-semibold tracking-wide text-[#1F1F1F]">
+    <footer className="w-full bg-white" style={{ borderTop: "1px solid #E5E7EB" }}>
+      <div className="flex flex-col items-center py-8" style={{ gap: "6px" }}>
+        <p style={{ color: "#1F1F1F", fontWeight: 600, fontSize: "13px", letterSpacing: "0.01em" }}>
           © 2026 Vape Spot. All rights reserved.
         </p>
-        <p className="text-[11px] font-normal text-[#6B7280] mt-1">
+        <p style={{ color: "#6B7280", fontWeight: 400, fontSize: "11px", marginTop: "4px" }}>
           For adult consumers only. Age restrictions apply.
         </p>
       </div>
