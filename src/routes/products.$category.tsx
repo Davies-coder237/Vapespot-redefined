@@ -18,7 +18,7 @@ import {
   SheetContent,
 } from "@/components/ui/sheet";
 
-const PRODUCTS_PER_PAGE = 100;
+const PRODUCTS_PER_PAGE = 50;
 
 const PRICE_RANGES = [
   { key: "under20", label: "Under A$20", test: (p: number) => p < 20 },
