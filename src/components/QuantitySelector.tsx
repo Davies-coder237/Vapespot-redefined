@@ -10,7 +10,7 @@ export function QuantitySelector({
   min?: number;
 }) {
   return (
-    <div className="inline-flex items-center border border-[#E8E8E8] rounded-[10px] overflow-hidden h-11">
+    <div className="inline-flex items-center border border-[#E8E8E8] rounded-none overflow-hidden h-11">
       <button
         type="button"
         onClick={() => onChange(Math.max(min, value - 1))}

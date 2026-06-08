@@ -64,10 +64,11 @@ export function CategoryCarousel() {
         {tree.map((cat) => {
           const isActive = openCat === cat.slug;
           const isLeaf = cat.action === "load";
+          const isWide = ["accessories", "cannabinoids", "edibles"].includes(cat.slug);
 
           const inner = (
             <>
-              <div className="h-28 w-28 flex items-center justify-center">
+              <div className={`flex items-center justify-center ${isWide ? "h-32 w-32" : "h-28 w-28"}`}>
                 <img
                   src={categoryImage(cat.slug)}
                   alt=""
@@ -138,7 +139,6 @@ export function CategoryCarousel() {
                       {sub.label}
                     </span>
                     <span className="text-xs font-semibold text-[#7C3AED]">{sub.count}</span>
-                    <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                   </>
                 );
                 const rowClass = "flex items-center gap-3 py-4";
@@ -194,7 +194,6 @@ export function CategoryCarousel() {
                         {ss.label}
                       </span>
                       <span className="text-xs font-semibold text-[#7C3AED]">{ss.count}</span>
-                      <ChevronRight className="h-4 w-4 text-[#9E9E9E]" />
                     </Link>
                   </li>
                 ))}

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, ChevronRight, Search, Tag, DollarSign, X, SlidersHorizontal } from "lucide-react";
+import { ArrowUpDown, ChevronDown, ChevronRight, Search, Tag, X, SlidersHorizontal } from "lucide-react";
 import {
   formatPrice,
   loadLeafFile,
@@ -19,6 +19,12 @@ import {
 } from "@/components/ui/sheet";
 
 const PRODUCTS_PER_PAGE = 50;
+
+const SORT_OPTIONS = [
+  { key: "price_asc",  label: "Price: Low–High", short: "Price ↑" },
+  { key: "price_desc", label: "Price: High–Low",  short: "Price ↓" },
+  { key: "name_asc",  label: "Name: A–Z",        short: "A–Z" },
+];
 
 const PRICE_RANGES = [
   { key: "under20", label: "Under A$20", test: (p: number) => p < 20 },
@@ -201,8 +207,7 @@ function CategoryPage() {
           subsub={subsub}
           brand={brand}
           series={series}
-          price={price}
-          brandSeriesProducts={brandSeriesFiltered}
+          sort={sort}
         />
       )}
 
@@ -216,8 +221,6 @@ function CategoryPage() {
               subsub={subsub}
               brand={brand}
               series={series}
-              price={price}
-              brandSeriesProducts={brandSeriesFiltered}
             />
           </aside>
         )}
@@ -254,8 +257,7 @@ function MobileFilters({
   subsub,
   brand,
   series,
-  price,
-  brandSeriesProducts,
+  sort,
 }: {
   leaf: LeafFile;
   category: string;
@@ -263,30 +265,18 @@ function MobileFilters({
   subsub?: string;
   brand?: string;
   series?: string;
-  price?: string;
-  brandSeriesProducts: LeafFile["products"];
+  sort?: string;
 }) {
   const [brandOpen, setBrandOpen] = useState(false);
   const [seriesOpen, setSeriesOpen] = useState(false);
-  const [priceOpen, setPriceOpen] = useState(false);
+  const [sortOpen, setSortOpen] = useState(false);
   const [brandSearch, setBrandSearch] = useState("");
   const navigate = useNavigate();
 
-  const dynamicRanges = useMemo(
-    () =>
-      PRICE_RANGES.map((r) => ({
-        ...r,
-        count: brandSeriesProducts.filter(
-          (p) => p.price_aud != null && r.test(p.price_aud),
-        ).length,
-      })).filter((r) => r.count > 0),
-    [brandSeriesProducts],
-  );
-
-  const activePriceLabel = price ? PRICE_RANGES.find((r) => r.key === price)?.label : null;
   const activeBrandEntry = brand ? leaf.brands.find((b) => b.name === brand) : null;
   const seriesList = activeBrandEntry ? (leaf.series_index[activeBrandEntry.name] ?? []) : [];
-  const hasFilters = !!(brand || price);
+  const hasFilters = !!(brand);
+  const activeSortLabel = sort ? SORT_OPTIONS.find((o) => o.key === sort)?.short : null;
 
   const filteredBrands = brandSearch.trim()
     ? leaf.brands.filter((b) => b.name.toLowerCase().includes(brandSearch.toLowerCase()))
@@ -296,7 +286,7 @@ function MobileFilters({
     navigate({
       to: "/products/$category",
       params: { category },
-      search: { sub, subsub, ...s },
+      search: { sub, subsub, sort, ...s },
       replace: true,
     });
 
@@ -306,7 +296,7 @@ function MobileFilters({
       <div className="flex items-center gap-1.5">
         <SlidersHorizontal className="h-3 w-3 text-[#9E9E9E]" />
         <span className="text-[11px] font-semibold uppercase tracking-widest text-[#9E9E9E]">
-          Filtres
+          Filters
         </span>
       </div>
 
@@ -317,7 +307,7 @@ function MobileFilters({
           <Link
             to="/products/$category"
             params={{ category }}
-            search={{ sub, subsub, price }}
+            search={{ sub, subsub, sort }}
             replace
             className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
           >
@@ -342,7 +332,7 @@ function MobileFilters({
             <Link
               to="/products/$category"
               params={{ category }}
-              search={{ sub, subsub, brand, price }}
+              search={{ sub, subsub, brand, sort }}
               replace
               className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
             >
@@ -361,8 +351,8 @@ function MobileFilters({
           )
         )}
 
-        {/* Price pill / tag */}
-        {price ? (
+        {/* Sort pill / tag */}
+        {sort ? (
           <Link
             to="/products/$category"
             params={{ category }}
@@ -370,17 +360,17 @@ function MobileFilters({
             replace
             className="shrink-0 inline-flex items-center gap-1.5 bg-[#F0EEFF] text-[#5B3DF5] border border-[#DDD6FF] px-3 py-2 text-[13px] font-semibold"
           >
-            {activePriceLabel}
+            {activeSortLabel}
             <X className="h-3.5 w-3.5" />
           </Link>
         ) : (
           <button
             type="button"
-            onClick={() => setPriceOpen(true)}
+            onClick={() => setSortOpen(true)}
             className="shrink-0 flex-1 inline-flex items-center justify-center gap-2 bg-white border border-[#E0E0E0] px-4 py-2.5 text-[13px] font-medium text-black"
           >
-            <DollarSign className="h-3.5 w-3.5 text-[#6E6E73]" />
-            Price
+            <ArrowUpDown className="h-3.5 w-3.5 text-[#6E6E73]" />
+            Sort by
             <ChevronDown className="h-3.5 w-3.5 text-[#6E6E73] ml-auto" />
           </button>
         )}
@@ -405,15 +395,12 @@ function MobileFilters({
           side="bottom"
           className="h-[78vh] bg-white border-0 p-0 [&>button]:hidden flex flex-col"
         >
-          {/* Header */}
           <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] shrink-0">
             <h2 className="text-[18px] font-bold text-black">Brands</h2>
             <button type="button" onClick={() => setBrandOpen(false)} className="p-1">
               <X className="h-5 w-5 text-[#6E6E73]" />
             </button>
           </div>
-
-          {/* Search */}
           <div className="px-4 py-3 border-b border-[#F0F0F0] shrink-0">
             <div className="flex items-center gap-2 border border-[#E0E0E0] px-3 py-2.5">
               <Search className="h-4 w-4 text-[#9E9E9E] shrink-0" />
@@ -426,24 +413,16 @@ function MobileFilters({
               />
             </div>
           </div>
-
-          {/* Brand list */}
           <div className="flex-1 overflow-y-auto">
             {filteredBrands.map((b) => (
               <button
                 key={b.slug}
                 type="button"
-                onClick={() => {
-                  setBrandOpen(false);
-                  navTo({ brand: b.name, series: undefined, price });
-                }}
+                onClick={() => { setBrandOpen(false); navTo({ brand: b.name, series: undefined }); }}
                 className="w-full flex items-center px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
               >
                 <span className="flex-1 text-[15px] text-black text-left">{b.name}</span>
-                <span className="text-[14px] font-semibold text-[#5B3DF5] mr-3">
-                  {b.product_count}
-                </span>
-                <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />
+                <span className="text-[14px] font-semibold text-[#5B3DF5]">{b.product_count}</span>
               </button>
             ))}
           </div>
@@ -467,61 +446,47 @@ function MobileFilters({
               <button
                 key={s}
                 type="button"
-                onClick={() => {
-                  setSeriesOpen(false);
-                  navTo({ brand, series: s, price });
-                }}
+                onClick={() => { setSeriesOpen(false); navTo({ brand, series: s }); }}
                 className="w-full flex items-center px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
               >
-                <span className="flex-1 text-[15px] text-black text-left uppercase tracking-wide">
-                  {s}
-                </span>
-                <ChevronRight className="h-4 w-4 text-[#C0C0C0]" />
+                <span className="flex-1 text-[15px] text-black text-left uppercase tracking-wide">{s}</span>
               </button>
             ))}
           </div>
         </SheetContent>
       </Sheet>
 
-      {/* ── Price bottom sheet ── */}
-      <Sheet open={priceOpen} onOpenChange={setPriceOpen}>
+      {/* ── Sort bottom sheet ── */}
+      <Sheet open={sortOpen} onOpenChange={setSortOpen}>
         <SheetContent
           side="bottom"
-          className="h-[50vh] bg-white border-0 p-0 [&>button]:hidden overflow-y-auto"
+          className="h-[45vh] bg-white border-0 p-0 [&>button]:hidden overflow-y-auto"
         >
           <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-[#F0F0F0] sticky top-0 bg-white z-10">
-            <h2 className="text-[18px] font-bold text-black">Price</h2>
-            <button type="button" onClick={() => setPriceOpen(false)} className="p-1">
+            <h2 className="text-[18px] font-bold text-black">Sort by</h2>
+            <button type="button" onClick={() => setSortOpen(false)} className="p-1">
               <X className="h-5 w-5 text-[#6E6E73]" />
             </button>
           </div>
-
-          {/* Any price */}
           <button
             type="button"
-            onClick={() => { setPriceOpen(false); navTo({ brand, series, price: undefined }); }}
+            onClick={() => { setSortOpen(false); navTo({ brand, series, sort: undefined }); }}
             className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
           >
-            <span className={`text-[15px] ${!price ? "font-bold text-black" : "text-[#6E6E73]"}`}>
-              Any Price
-            </span>
-            {!price && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
+            <span className={`text-[15px] ${!sort ? "font-bold text-black" : "text-[#6E6E73]"}`}>Default</span>
+            {!sort && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
           </button>
-
-          {dynamicRanges.map((r) => (
+          {SORT_OPTIONS.map((o) => (
             <button
-              key={r.key}
+              key={o.key}
               type="button"
-              onClick={() => { setPriceOpen(false); navTo({ brand, series, price: r.key }); }}
+              onClick={() => { setSortOpen(false); navTo({ brand, series, sort: o.key }); }}
               className="w-full flex items-center justify-between px-5 py-4 border-b border-[#F5F5F5] hover:bg-[#FAFAFA] active:bg-[#F5F5F5]"
             >
-              <span className={`text-[15px] ${price === r.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
-                {r.label}
+              <span className={`text-[15px] ${sort === o.key ? "font-bold text-black" : "text-[#6E6E73]"}`}>
+                {o.label}
               </span>
-              <div className="flex items-center gap-3">
-                <span className="text-[14px] font-semibold text-[#5B3DF5]">{r.count}</span>
-                {price === r.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
-              </div>
+              {sort === o.key && <span className="text-[#7C3AED] text-[13px] font-semibold">✓</span>}
             </button>
           ))}
           <div className="h-8" />
@@ -589,8 +554,6 @@ function BrandSeriesPanel({
   subsub,
   brand,
   series,
-  price,
-  brandSeriesProducts,
 }: {
   leaf: LeafFile;
   category: string;
@@ -598,21 +561,8 @@ function BrandSeriesPanel({
   subsub?: string;
   brand?: string;
   series?: string;
-  price?: string;
-  brandSeriesProducts: LeafFile["products"];
 }) {
   const [expanded, setExpanded] = useState<string | null>(brand ?? null);
-
-  const dynamicRanges = useMemo(
-    () =>
-      PRICE_RANGES.map((r) => ({
-        ...r,
-        count: brandSeriesProducts.filter(
-          (p) => p.price_aud != null && r.test(p.price_aud),
-        ).length,
-      })).filter((r) => r.count > 0),
-    [brandSeriesProducts],
-  );
 
   return (
     <div className="p-2 text-sm">
@@ -628,36 +578,7 @@ function BrandSeriesPanel({
         All products ({leaf.products.length})
       </Link>
 
-      {/* Price filter */}
-      {dynamicRanges.length > 0 && (
-        <div className="mt-4 px-1">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#9E9E9E] mb-1 px-2">
-            Price
-          </p>
-          <ul className="space-y-0.5">
-            {dynamicRanges.map((r) => (
-              <li key={r.key}>
-                <Link
-                  to="/products/$category"
-                  params={{ category }}
-                  search={{ sub, subsub, brand, series, price: price === r.key ? undefined : r.key }}
-                  replace
-                  className={`flex items-center justify-between px-3 py-2 rounded-[10px] text-[14px] ${
-                    price === r.key
-                      ? "bg-[#F5F5F7] font-semibold text-black"
-                      : "text-[#6E6E73] hover:bg-[#F5F5F7]"
-                  }`}
-                >
-                  <span>{r.label}</span>
-                  <span className="text-xs text-[#9E9E9E]">{r.count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <ul className="mt-4 space-y-1 max-h-[50vh] overflow-y-auto">
+      <ul className="mt-2 space-y-1 max-h-[60vh] overflow-y-auto">
         {leaf.brands.map((b) => {
           const seriesList = leaf.series_index[b.name] ?? [];
           const hasSeries = seriesList.length > 0;
