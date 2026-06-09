@@ -55,7 +55,7 @@ export function MyList() {
               <Link
                 to="/product/$id"
                 params={{ id: product.id }}
-                className="shrink-0 w-[130px] flex items-center justify-center py-4 px-4"
+                className="shrink-0 w-1/2 lg:w-[130px] flex items-center justify-center py-4 px-4"
               >
                 <img
                   src={productCard(product)}

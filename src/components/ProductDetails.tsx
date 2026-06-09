@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Plus, ChevronRight } from "lucide-react";
+import { Plus, ChevronRight, ArrowLeft, ArrowRight } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { QuantitySelector } from "./QuantitySelector";
 import { SpecificationsTable } from "./SpecificationsTable";
@@ -54,15 +54,19 @@ export function ProductDetails({ product }: { product: Product }) {
     if (!el || related.length === 0) return;
     const handleScroll = () => {
       const half = el.scrollWidth / 2;
+      const normalised = el.scrollLeft >= half ? el.scrollLeft - half : el.scrollLeft;
+      const progress = half > 0 ? normalised / half : 0;
+      setActiveDot(Math.min(2, Math.floor(progress * 3)));
       if (el.scrollLeft >= half) {
         el.scrollLeft -= half;
       }
-      const progress = (el.scrollLeft % half) / half;
-      setActiveDot(Math.min(2, Math.floor(progress * 3)));
     };
     el.addEventListener("scroll", handleScroll, { passive: true });
     return () => el.removeEventListener("scroll", handleScroll);
   }, [related]);
+
+  const relatedScrollBy = (amount: number) =>
+    scrollerRef.current?.scrollBy({ left: amount, behavior: "smooth" });
 
   const doubledRelated = [...related, ...related];
 
@@ -139,11 +143,36 @@ export function ProductDetails({ product }: { product: Product }) {
 
       {/* You May Also Like — full width below the 2-col grid */}
       {related.length > 0 && (
-        <div className="space-y-3 mt-6 px-4 md:px-6">
-          <h2 className="text-lg font-bold text-black">You May Also Like</h2>
+        <div className="mt-6 px-4 md:px-6 space-y-3">
+          {/* Mobile title */}
+          <h2 className="lg:hidden text-lg font-bold text-black">You May Also Like</h2>
+
+          {/* Desktop title + arrows */}
+          <div className="hidden lg:flex items-center justify-between">
+            <h2 className="text-xl font-bold text-black">You May Also Like</h2>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => relatedScrollBy(-400)}
+                aria-label="Scroll left"
+                className="h-9 w-9 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center hover:bg-[#F5F5F7] transition-colors"
+              >
+                <ArrowLeft className="h-4 w-4 text-black" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
+                onClick={() => relatedScrollBy(400)}
+                aria-label="Scroll right"
+                className="h-9 w-9 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center hover:bg-[#F5F5F7] transition-colors"
+              >
+                <ArrowRight className="h-4 w-4 text-black" strokeWidth={1.75} />
+              </button>
+            </div>
+          </div>
+
           <div
             ref={scrollerRef}
-            className="flex gap-0 lg:gap-4 overflow-x-auto scrollbar-none -mx-4 md:-mx-6 lg:mx-0 lg:px-6 pb-2"
+            className="flex gap-0 lg:gap-4 overflow-x-auto scrollbar-none -mx-4 md:-mx-6 lg:mx-0 lg:px-0 pb-2"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             {doubledRelated.map((p, i) => (

@@ -30,11 +30,13 @@ export function TrendingProducts() {
 
     const handleScroll = () => {
       const half = el.scrollWidth / 2;
+      // Normalise position BEFORE the reset so progress is always 0→1
+      const normalised = el.scrollLeft >= half ? el.scrollLeft - half : el.scrollLeft;
+      const progress = half > 0 ? normalised / half : 0;
+      setActiveDot(Math.min(2, Math.floor(progress * 3)));
       if (el.scrollLeft >= half) {
         el.scrollLeft -= half;
       }
-      const progress = (el.scrollLeft % half) / half;
-      setActiveDot(Math.min(2, Math.floor(progress * 3)));
     };
 
     el.addEventListener("scroll", handleScroll, { passive: true });
@@ -78,7 +80,7 @@ export function TrendingProducts() {
         </div>
       </div>
 
-      {/* Mobile: full-width cards, no padding, no gap — Desktop: padded with gap */}
+      {/* Mobile: full-width cards — Desktop: padded with gap */}
       <div
         ref={scrollerRef}
         className="flex gap-0 lg:gap-4 overflow-x-auto lg:px-6 pb-2 scrollbar-none"

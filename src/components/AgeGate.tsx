@@ -17,7 +17,8 @@ export function AgeGate({ children }: { children: React.ReactNode }) {
 
   const handleVerify = () => {
     setLoading(true);
-    verify();
+    // Wait 2 frames so "Loading…" renders before the fade starts
+    requestAnimationFrame(() => requestAnimationFrame(verify));
   };
 
   if (hidden) return <>{children}</>;
