@@ -121,7 +121,7 @@ function RootComponent() {
       <AgeGate>
         <div className="flex flex-col bg-white">
           <Header />
-          <main className="flex-1 w-full pb-[60px] md:pb-0">
+          <main className="flex-1 w-full">
             <Outlet />
           </main>
           <Footer />
