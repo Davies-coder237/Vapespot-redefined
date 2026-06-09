@@ -5,6 +5,7 @@ export function AgeGate({ children }: { children: React.ReactNode }) {
   const { verified, verify } = useAgeVerified();
   const [hidden, setHidden] = useState(false);
   const [fading, setFading] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (verified) {
@@ -13,6 +14,11 @@ export function AgeGate({ children }: { children: React.ReactNode }) {
       return () => clearTimeout(t);
     }
   }, [verified]);
+
+  const handleVerify = () => {
+    setLoading(true);
+    verify();
+  };
 
   if (hidden) return <>{children}</>;
 
@@ -65,25 +71,28 @@ export function AgeGate({ children }: { children: React.ReactNode }) {
           {/* Buttons */}
           <div style={{ marginTop: "36px", width: "100%", display: "flex", flexDirection: "column", gap: "12px" }}>
             <button
-              onClick={verify}
+              onClick={handleVerify}
+              disabled={loading}
               style={{
                 width: "100%",
                 height: "52px",
                 borderRadius: "12px",
-                backgroundColor: "#0A0A0A",
+                backgroundColor: loading ? "#555" : "#0A0A0A",
                 color: "#FFFFFF",
                 fontSize: "15px",
                 fontWeight: 600,
                 border: "none",
-                cursor: "pointer",
+                cursor: loading ? "default" : "pointer",
                 letterSpacing: "-0.01em",
+                transition: "background-color 150ms ease",
               }}
             >
-              Yes, I am 18 years or older.
+              {loading ? "Loading…" : "Yes, I am 18 years or older."}
             </button>
 
             <button
               onClick={() => { window.location.href = "https://www.google.com"; }}
+              disabled={loading}
               style={{
                 width: "100%",
                 height: "52px",
@@ -93,7 +102,7 @@ export function AgeGate({ children }: { children: React.ReactNode }) {
                 fontSize: "15px",
                 fontWeight: 500,
                 border: "1px solid #E5E7EB",
-                cursor: "pointer",
+                cursor: loading ? "default" : "pointer",
                 letterSpacing: "-0.01em",
               }}
             >

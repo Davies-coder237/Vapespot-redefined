@@ -20,6 +20,7 @@ export function ProductDetails({ product }: { product: Product }) {
   const { add } = useMyList();
   const [related, setRelated] = useState<Product[]>([]);
   const [crumbs, setCrumbs] = useState<{ label: string; href?: string }[]>([]);
+  const [activeDot, setActiveDot] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -48,7 +49,6 @@ export function ProductDetails({ product }: { product: Product }) {
     return () => { cancelled = true; };
   }, [product.id]);
 
-  // Infinite scroll for "You May Also Like"
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el || related.length === 0) return;
@@ -57,6 +57,8 @@ export function ProductDetails({ product }: { product: Product }) {
       if (el.scrollLeft >= half) {
         el.scrollLeft -= half;
       }
+      const progress = (el.scrollLeft % half) / half;
+      setActiveDot(Math.min(2, Math.floor(progress * 3)));
     };
     el.addEventListener("scroll", handleScroll, { passive: true });
     return () => el.removeEventListener("scroll", handleScroll);
@@ -141,7 +143,7 @@ export function ProductDetails({ product }: { product: Product }) {
           <h2 className="text-lg font-bold text-black">You May Also Like</h2>
           <div
             ref={scrollerRef}
-            className="flex gap-0 lg:gap-4 overflow-x-auto -mx-4 md:-mx-6 lg:mx-0 lg:px-6 pb-4"
+            className="flex gap-0 lg:gap-4 overflow-x-auto scrollbar-none -mx-4 md:-mx-6 lg:mx-0 lg:px-6 pb-2"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             {doubledRelated.map((p, i) => (
@@ -155,11 +157,18 @@ export function ProductDetails({ product }: { product: Product }) {
             ))}
           </div>
 
-          {/* Swipe indicator — mobile only */}
+          {/* Animated dots — mobile only */}
           <div className="flex lg:hidden justify-center items-center gap-2 pt-1">
-            <span className="h-[3px] w-5 rounded-full bg-black" />
-            <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
-            <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className="h-[3px] rounded-full transition-all duration-200"
+                style={{
+                  width: activeDot === i ? "20px" : "10px",
+                  backgroundColor: activeDot === i ? "#0A0A0A" : "#D1D5DB",
+                }}
+              />
+            ))}
           </div>
         </div>
       )}

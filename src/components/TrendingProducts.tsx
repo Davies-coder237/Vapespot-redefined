@@ -15,6 +15,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 export function TrendingProducts() {
   const [items, setItems] = useState<Product[]>([]);
+  const [activeDot, setActiveDot] = useState(0);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,7 +24,6 @@ export function TrendingProducts() {
       .catch(() => setItems([]));
   }, []);
 
-  // Seamless infinite scroll: duplicate items, silently reset when passing midpoint
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el || items.length === 0) return;
@@ -33,6 +33,8 @@ export function TrendingProducts() {
       if (el.scrollLeft >= half) {
         el.scrollLeft -= half;
       }
+      const progress = (el.scrollLeft % half) / half;
+      setActiveDot(Math.min(2, Math.floor(progress * 3)));
     };
 
     el.addEventListener("scroll", handleScroll, { passive: true });
@@ -79,7 +81,7 @@ export function TrendingProducts() {
       {/* Mobile: full-width cards, no padding, no gap — Desktop: padded with gap */}
       <div
         ref={scrollerRef}
-        className="flex gap-0 lg:gap-4 overflow-x-auto lg:px-6 pb-4 scrollbar-none"
+        className="flex gap-0 lg:gap-4 overflow-x-auto lg:px-6 pb-2 scrollbar-none"
         style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
       >
         {doubled.map((p, i) => (
@@ -93,11 +95,18 @@ export function TrendingProducts() {
         ))}
       </div>
 
-      {/* Swipe indicator — mobile only */}
+      {/* Animated dots — mobile only */}
       <div className="flex lg:hidden justify-center items-center gap-2 pb-2">
-        <span className="h-[3px] w-5 rounded-full bg-black" />
-        <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
-        <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="h-[3px] rounded-full transition-all duration-200"
+            style={{
+              width: activeDot === i ? "20px" : "10px",
+              backgroundColor: activeDot === i ? "#0A0A0A" : "#D1D5DB",
+            }}
+          />
+        ))}
       </div>
     </section>
   );
