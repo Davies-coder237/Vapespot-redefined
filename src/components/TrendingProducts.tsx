@@ -76,15 +76,16 @@ export function TrendingProducts() {
         </div>
       </div>
 
+      {/* Mobile: full-width cards, no padding, no gap — Desktop: padded with gap */}
       <div
         ref={scrollerRef}
-        className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4 scrollbar-none"
+        className="flex gap-0 lg:gap-4 overflow-x-auto lg:px-6 pb-4 scrollbar-none"
         style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
       >
         {doubled.map((p, i) => (
           <div
             key={`${p.id}-${i}`}
-            className="shrink-0 w-[85vw] max-w-[420px]"
+            className="shrink-0 w-screen lg:w-auto lg:max-w-[420px]"
             style={{ scrollSnapAlign: "start" }}
           >
             <ProductCard product={p} />

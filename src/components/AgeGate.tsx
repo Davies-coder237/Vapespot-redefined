@@ -1,14 +1,32 @@
+import { useEffect, useState } from "react";
 import { useAgeVerified } from "@/lib/storage";
 
 export function AgeGate({ children }: { children: React.ReactNode }) {
   const { verified, verify } = useAgeVerified();
+  const [hidden, setHidden] = useState(false);
+  const [fading, setFading] = useState(false);
 
-  if (verified) return <>{children}</>;
+  useEffect(() => {
+    if (verified) {
+      setFading(true);
+      const t = setTimeout(() => setHidden(true), 200);
+      return () => clearTimeout(t);
+    }
+  }, [verified]);
+
+  if (hidden) return <>{children}</>;
 
   return (
     <>
       {children}
-      <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6">
+      <div
+        className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6"
+        style={{
+          opacity: fading ? 0 : 1,
+          transition: "opacity 200ms ease",
+          pointerEvents: fading ? "none" : "auto",
+        }}
+      >
         <div className="w-full max-w-[360px] flex flex-col items-center text-center">
 
           {/* Logo */}

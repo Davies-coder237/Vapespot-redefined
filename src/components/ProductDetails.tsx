@@ -141,13 +141,13 @@ export function ProductDetails({ product }: { product: Product }) {
           <h2 className="text-lg font-bold text-black">You May Also Like</h2>
           <div
             ref={scrollerRef}
-            className="flex gap-4 overflow-x-auto -mx-4 md:-mx-6 px-4 md:px-6 pb-4"
+            className="flex gap-0 lg:gap-4 overflow-x-auto -mx-4 md:-mx-6 lg:mx-0 lg:px-6 pb-4"
             style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
           >
             {doubledRelated.map((p, i) => (
               <div
                 key={`${p.id}-${i}`}
-                className="shrink-0 w-[85vw] max-w-[420px]"
+                className="shrink-0 w-screen lg:w-auto lg:max-w-[420px]"
                 style={{ scrollSnapAlign: "start" }}
               >
                 <ProductCard product={p} />
