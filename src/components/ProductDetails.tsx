@@ -66,87 +66,96 @@ export function ProductDetails({ product }: { product: Product }) {
 
   return (
     <article className="pb-8">
-      <div className="w-full bg-white flex items-center justify-center" style={{ height: "min(60vw, 500px)", minHeight: 280 }}>
-        <img
-          src={productCard(product)}
-          alt={product.name}
-          onError={onImageError}
-          className="max-h-full max-w-full object-contain p-6"
-        />
-      </div>
-
-      <div className="px-4 md:px-6 space-y-6 pt-4">
-        <nav className="flex items-center gap-1.5 text-xs text-[#6E6E73] capitalize flex-wrap">
-          <Link to="/" className="text-[#7C3AED] hover:underline">Home</Link>
-          {crumbs.map((c, i) => (
-            <span key={i} className="flex items-center gap-1.5">
-              <ChevronRight className="h-3 w-3 text-[#9E9E9E]" />
-              <span className={i === crumbs.length - 1 ? "text-[#6E6E73]" : "text-[#7C3AED]"}>
-                {c.label}
-              </span>
-            </span>
-          ))}
-        </nav>
-
-        <header className="space-y-2">
-          {product.brand && (
-            <p className="text-[13px] font-bold uppercase tracking-[0.05em] text-[#7C3AED]">
-              {product.brand}
-              {product.series ? ` · ${product.series}` : ""}
-            </p>
-          )}
-          <h1 className="text-3xl md:text-4xl font-bold text-black leading-tight">
-            {product.name}
-          </h1>
-          <p className="text-[26px] font-bold text-black">
-            {formatPrice(product.price_aud)}
-          </p>
-        </header>
-
-        <div className="flex items-center gap-3">
-          <QuantitySelector value={qty} onChange={(v) => setQty(Math.max(1, v))} min={1} />
-          <button
-            type="button"
-            onClick={() => {
-              add(product.id, qty);
-              toast.success(`Added ${qty} × ${product.name} to your list`);
-            }}
-            className="flex-1 h-11 inline-flex items-center justify-center gap-2 bg-black text-white text-[15px] font-semibold rounded-none hover:opacity-90"
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.5} />
-            Add to My List
-          </button>
+      {/* 2-column layout on desktop */}
+      <div className="lg:grid lg:grid-cols-2 lg:gap-12 lg:max-w-6xl lg:mx-auto lg:px-8 lg:pt-8">
+        {/* Left column: product image */}
+        <div
+          className="w-full bg-white flex items-center justify-center lg:sticky lg:top-24 lg:self-start"
+          style={{ height: "min(60vw, 500px)", minHeight: 280 }}
+        >
+          <img
+            src={productCard(product)}
+            alt={product.name}
+            onError={onImageError}
+            className="max-h-full max-w-full object-contain p-6"
+          />
         </div>
 
-        <section className="space-y-4">
-          <div>
-            <h2 className="text-3xl font-bold text-black tracking-tight">Specifications</h2>
-            <p className="text-[15px] text-[#9E9E9E] mt-1">Technical details</p>
-          </div>
-          <SpecificationsTable specs={product.specs} />
-        </section>
+        {/* Right column: breadcrumb, header, qty+button, specs */}
+        <div className="px-4 md:px-6 lg:px-0 space-y-6 pt-4">
+          <nav className="flex items-center gap-1.5 text-xs text-[#6E6E73] capitalize flex-wrap">
+            <Link to="/" className="text-[#7C3AED] hover:underline">Home</Link>
+            {crumbs.map((c, i) => (
+              <span key={i} className="flex items-center gap-1.5">
+                <ChevronRight className="h-3 w-3 text-[#9E9E9E]" />
+                <span className={i === crumbs.length - 1 ? "text-[#6E6E73]" : "text-[#7C3AED]"}>
+                  {c.label}
+                </span>
+              </span>
+            ))}
+          </nav>
 
-        {related.length > 0 && (
-          <section className="space-y-3 -mx-4 md:-mx-6">
-            <h2 className="text-lg font-bold text-black px-4 md:px-6">You May Also Like</h2>
-            <div
-              ref={scrollerRef}
-              className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4"
-              style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+          <header className="space-y-2">
+            {product.brand && (
+              <p className="text-[13px] font-bold uppercase tracking-[0.05em] text-[#7C3AED]">
+                {product.brand}
+                {product.series ? ` · ${product.series}` : ""}
+              </p>
+            )}
+            <h1 className="text-3xl md:text-4xl font-bold text-black leading-tight">
+              {product.name}
+            </h1>
+            <p className="text-[26px] font-bold text-black">
+              {formatPrice(product.price_aud)}
+            </p>
+          </header>
+
+          <div className="flex items-center gap-3">
+            <QuantitySelector value={qty} onChange={(v) => setQty(Math.max(1, v))} min={1} />
+            <button
+              type="button"
+              onClick={() => {
+                add(product.id, qty);
+                toast.success(`Added ${qty} × ${product.name} to your list`);
+              }}
+              className="flex-1 lg:flex-none lg:max-w-[320px] h-11 inline-flex items-center justify-center gap-2 bg-black text-white text-[15px] font-semibold rounded-none hover:opacity-90"
             >
-              {doubledRelated.map((p, i) => (
-                <div
-                  key={`${p.id}-${i}`}
-                  className="shrink-0 w-[85vw] max-w-[420px]"
-                  style={{ scrollSnapAlign: "start" }}
-                >
-                  <ProductCard product={p} />
-                </div>
-              ))}
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
+              Add to My List
+            </button>
+          </div>
+
+          <section className="space-y-4">
+            <div>
+              <h2 className="text-3xl font-bold text-black tracking-tight">Specifications</h2>
+              <p className="text-[15px] text-[#9E9E9E] mt-1">Technical details</p>
             </div>
+            <SpecificationsTable specs={product.specs} />
           </section>
-        )}
+        </div>
       </div>
+
+      {/* You May Also Like — full width below the 2-col grid */}
+      {related.length > 0 && (
+        <div className="space-y-3 mt-6 px-4 md:px-6">
+          <h2 className="text-lg font-bold text-black">You May Also Like</h2>
+          <div
+            ref={scrollerRef}
+            className="flex gap-4 overflow-x-auto -mx-4 md:-mx-6 px-4 md:px-6 pb-4"
+            style={{ scrollSnapType: "x mandatory", WebkitOverflowScrolling: "touch" }}
+          >
+            {doubledRelated.map((p, i) => (
+              <div
+                key={`${p.id}-${i}`}
+                className="shrink-0 w-[85vw] max-w-[420px]"
+                style={{ scrollSnapAlign: "start" }}
+              >
+                <ProductCard product={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </article>
   );
 }

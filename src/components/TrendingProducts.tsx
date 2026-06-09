@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { loadTrendingProducts } from "@/lib/data";
 import { ProductCard } from "./ProductCard";
@@ -38,15 +39,43 @@ export function TrendingProducts() {
     return () => el.removeEventListener("scroll", handleScroll);
   }, [items]);
 
+  const scrollBy = (amount: number) =>
+    scrollerRef.current?.scrollBy({ left: amount, behavior: "smooth" });
+
   if (items.length === 0) return null;
 
   const doubled = [...items, ...items];
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xl md:text-2xl font-bold text-black px-4 md:px-6">
+      {/* Mobile header */}
+      <h2 className="lg:hidden text-xl md:text-2xl font-bold text-black px-4 md:px-6">
         Trending Products
       </h2>
+
+      {/* Desktop header with arrows */}
+      <div className="hidden lg:flex items-center justify-between px-4 md:px-6">
+        <h2 className="text-2xl font-bold text-black">Trending Products</h2>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => scrollBy(-400)}
+            aria-label="Scroll left"
+            className="h-9 w-9 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center hover:bg-[#F5F5F7] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4 text-black" strokeWidth={1.75} />
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollBy(400)}
+            aria-label="Scroll right"
+            className="h-9 w-9 rounded-full border border-[#E5E7EB] bg-white flex items-center justify-center hover:bg-[#F5F5F7] transition-colors"
+          >
+            <ArrowRight className="h-4 w-4 text-black" strokeWidth={1.75} />
+          </button>
+        </div>
+      </div>
+
       <div
         ref={scrollerRef}
         className="flex gap-4 overflow-x-auto px-4 md:px-6 pb-4 scrollbar-none"

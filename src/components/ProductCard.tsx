@@ -22,13 +22,13 @@ export function ProductCard({
   };
 
   return (
-    <div className="w-full min-h-[260px] flex items-stretch border-t border-b border-gray-200 bg-[#F5F5F5]">
+    <div className="w-full min-h-[260px] lg:min-h-[200px] flex items-stretch border-t border-b border-gray-200 bg-[#F5F5F5]">
       {/* Image — LEFT */}
       <Link
         to="/product/$id"
         params={{ id: product.id }}
         onClick={onClick}
-        className="shrink-0 w-[130px] flex items-center justify-center py-4 px-4"
+        className="shrink-0 w-[130px] lg:w-[200px] flex items-center justify-center py-4 px-4"
       >
         <img
           src={productCard(product)}
@@ -78,7 +78,7 @@ export function ProductCard({
         <button
           type="button"
           onClick={handleAdd}
-          className="mt-3 w-full bg-black text-white text-[13px] font-semibold rounded-none py-3 px-4 hover:opacity-90 transition-opacity"
+          className="mt-3 w-full lg:w-[220px] bg-black text-white text-[13px] font-semibold rounded-none py-3 px-4 hover:opacity-90 transition-opacity"
         >
           Add to My List
         </button>
