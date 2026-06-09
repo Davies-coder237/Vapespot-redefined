@@ -19,7 +19,7 @@ export function Hero() {
       </picture>
 
       {/* Mobile: between vapes and reassurance | Desktop: left side, at reassurance level */}
-      <div className="absolute inset-x-0 bottom-[15%] flex justify-center px-6 md:inset-x-auto md:left-12 md:justify-start">
+      <div className="absolute inset-x-0 bottom-[17.5%] md:bottom-[20%] flex justify-center px-6 md:inset-x-auto md:left-12 md:justify-start">
         <a
           href={telegramUrl}
           target="_blank"

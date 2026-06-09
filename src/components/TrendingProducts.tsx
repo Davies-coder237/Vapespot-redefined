@@ -92,6 +92,13 @@ export function TrendingProducts() {
           </div>
         ))}
       </div>
+
+      {/* Swipe indicator — mobile only */}
+      <div className="flex lg:hidden justify-center items-center gap-2 pb-2">
+        <span className="h-[3px] w-5 rounded-full bg-black" />
+        <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
+        <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
+      </div>
     </section>
   );
 }

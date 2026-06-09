@@ -154,6 +154,13 @@ export function ProductDetails({ product }: { product: Product }) {
               </div>
             ))}
           </div>
+
+          {/* Swipe indicator — mobile only */}
+          <div className="flex lg:hidden justify-center items-center gap-2 pt-1">
+            <span className="h-[3px] w-5 rounded-full bg-black" />
+            <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
+            <span className="h-[3px] w-[10px] rounded-full bg-[#D1D5DB]" />
+          </div>
         </div>
       )}
     </article>
