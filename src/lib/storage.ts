@@ -23,10 +23,9 @@ function write<T>(key: string, value: T) {
 }
 
 export function useAgeVerified() {
-  const [verified, setVerified] = useState<boolean>(false);
-  useEffect(() => {
-    setVerified(read<boolean>(KEYS.age, false));
-  }, []);
+  const [verified, setVerified] = useState<boolean>(() =>
+    read<boolean>(KEYS.age, false)
+  );
   const verify = useCallback(() => {
     write(KEYS.age, true);
     setVerified(true);
