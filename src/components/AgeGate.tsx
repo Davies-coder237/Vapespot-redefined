@@ -1,60 +1,103 @@
-import { useState } from "react";
 import { useAgeVerified } from "@/lib/storage";
 
 export function AgeGate({ children }: { children: React.ReactNode }) {
   const { verified, verify } = useAgeVerified();
-  const [denied, setDenied] = useState(false);
+
+  if (verified) return <>{children}</>;
 
   return (
     <>
       {children}
-      {!verified && (
-        <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6 py-10">
-          <div className="w-full max-w-sm flex flex-col items-center text-center">
-            <img
-              src="/images/cat/logo-vapespot.webp"
-              alt="Vape Spot"
-              className="h-12 w-auto object-contain"
-            />
+      <div className="fixed inset-0 z-50 bg-white flex flex-col items-center justify-center px-6">
+        <div className="w-full max-w-[360px] flex flex-col items-center text-center">
 
-            <div className="mt-10 flex items-center gap-3 text-neutral-300">
-              <span className="h-px w-16 bg-neutral-200" />
-              <span className="h-1.5 w-1.5 rounded-full bg-neutral-300" />
-              <span className="h-px w-16 bg-neutral-200" />
-            </div>
+          {/* Logo */}
+          <img
+            src="/images/cat/logo-vapespot.webp"
+            alt="Vape Spot"
+            className="h-10 w-auto object-contain mb-10"
+          />
 
-            <h1 className="mt-10 text-3xl font-bold text-black tracking-tight">
-              Are you 18 or older?
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-neutral-500">
-              You must be 18 years or older
-              <br />
-              to access this website.
-            </p>
+          {/* Title */}
+          <h1
+            style={{
+              fontSize: "28px",
+              fontWeight: 700,
+              color: "#0A0A0A",
+              lineHeight: 1.25,
+              letterSpacing: "-0.02em",
+            }}
+          >
+            Are you 18 years or older?
+          </h1>
 
-            <div className="mt-10 w-full space-y-3">
-              <button
-                onClick={verify}
-                className="w-full h-14 rounded-xl bg-black text-white font-semibold text-base active:opacity-90 transition"
-              >
-                Yes, I am 18 or older
-              </button>
-              <button
-                onClick={() => setDenied(true)}
-                className="w-full h-14 rounded-xl bg-white text-black font-semibold text-base border border-black active:bg-neutral-50 transition"
-              >
-                No, I am under 18
-              </button>
-            </div>
+          {/* Subtitle */}
+          <p
+            style={{
+              marginTop: "12px",
+              fontSize: "15px",
+              color: "#6B7280",
+              lineHeight: 1.5,
+              fontWeight: 400,
+            }}
+          >
+            This website contains vaping products intended for adults only.
+          </p>
 
-            {denied && (
-              <p className="mt-6 text-sm text-red-600">
-                You must be 18+ to access this catalogue.
-              </p>
-            )}
+          {/* Buttons */}
+          <div style={{ marginTop: "36px", width: "100%", display: "flex", flexDirection: "column", gap: "12px" }}>
+            <button
+              onClick={verify}
+              style={{
+                width: "100%",
+                height: "52px",
+                borderRadius: "12px",
+                backgroundColor: "#0A0A0A",
+                color: "#FFFFFF",
+                fontSize: "15px",
+                fontWeight: 600,
+                border: "none",
+                cursor: "pointer",
+                letterSpacing: "-0.01em",
+              }}
+            >
+              Yes, I am 18 years or older.
+            </button>
+
+            <button
+              onClick={() => { window.location.href = "https://www.google.com"; }}
+              style={{
+                width: "100%",
+                height: "52px",
+                borderRadius: "12px",
+                backgroundColor: "#FFFFFF",
+                color: "#0A0A0A",
+                fontSize: "15px",
+                fontWeight: 500,
+                border: "1px solid #E5E7EB",
+                cursor: "pointer",
+                letterSpacing: "-0.01em",
+              }}
+            >
+              Leave Site
+            </button>
           </div>
+
+          {/* Legal notice */}
+          <p
+            style={{
+              marginTop: "28px",
+              fontSize: "11px",
+              color: "#9CA3AF",
+              lineHeight: 1.6,
+              fontWeight: 400,
+              maxWidth: "280px",
+            }}
+          >
+            By entering this site you confirm that you are of legal age to purchase vaping products in your jurisdiction.
+          </p>
         </div>
-      )}
+      </div>
     </>
   );
 }
